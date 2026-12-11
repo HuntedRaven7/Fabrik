@@ -1,0 +1,9 @@
+update:
+    bootc upgrade
+    flatpak update -y
+
+eac-status:
+    sudo eac-status
+
+eac-boot:
+    sudo eac-setup boot

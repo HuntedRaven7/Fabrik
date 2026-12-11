@@ -1,0 +1,110 @@
+[official]
+base = [
+    "base",
+    "base-devel",
+    "bash-completion",
+    "sudo",
+    "git",
+    "curl",
+    "wget",
+    "jq",
+    "python",
+    "just",
+    "flatpak",
+    "dracut",
+    "uupd",
+    "dbus",
+    "polkit",
+    "networkmanager",
+    "bluez",
+    "bluez-utils",
+    "pipewire",
+    "pipewire-audio",
+    "pipewire-pulse",
+    "pipewire-alsa",
+    "lib32-pipewire",
+    "wireplumber",
+    "power-profiles-daemon",
+    "xdg-desktop-portal",
+    "xdg-utils",
+    "zram-generator",
+]
+kernel = [
+    "linux-cachyos",
+    "linux-cachyos-headers",
+    "scx-scheds",
+    "scx-tools",
+]
+eac = [
+    "linux-cachyos-eac",
+    "cachyos-settings",
+    "cachyos-eac-signing-key",
+    "systemd-boot-cachyos-signed",
+    "sbctl",
+    "sbsigntools",
+    "tpm2-tools",
+    "efibootmgr",
+]
+gaming = [
+    "cachyos-gaming-meta",
+    "cachyos-gaming-applications",
+    "proton-cachyos-slr",
+    "cachyos/umu-launcher",
+    "wine-cachyos-opt",
+    "gamescope",
+    "goverlay",
+    "mangohud",
+    "obs-vkcapture",
+    "vulkan-swrast",
+    "steam",
+]
+desktop = [
+    "plasma-meta",
+    "plasma-login-manager",
+    "kde-applications-meta",
+    "konsole",
+    "dolphin",
+    "kdeconnect",
+    "kde-gtk-config",
+    "breeze-gtk",
+    "xdg-desktop-portal-kde",
+    "plasma-browser-integration",
+    "ffmpegthumbs",
+    "kdegraphics-thumbnailers",
+    "khelpcenter",
+    "kio-admin",
+    "kwalletmanager",
+    "iio-sensor-proxy",
+    "geoclue",
+    "unrar",
+    "noto-fonts",
+    "noto-color-emoji",
+    "switcheroo-control",
+    "kimageformats",
+    "qt-imageformats",
+]
+firmware = [
+    "linux-firmware",
+    "intel-ucode",
+    "amd-ucode",
+]
+
+[aur]
+gaming = ["bpfrag-git", "protonplus"]
+tools = ["yay-bin"]
+
+[flatpaks]
+apps = [
+    "com.valvesoftware.Steam",
+    "com.heroicgameslauncher.hgl",
+    "net.lutris.Lutris",
+    "com.discordapp.Discord",
+    "com.obsproject.Studio",
+    "org.mozilla.firefox",
+    "org.mozilla.Thunderbird",
+    "org.libreoffice.LibreOffice",
+    "org.gimp.GIMP",
+]
+runtimes = ["org.freedesktop.Platform.VulkanLayer.MangoHud"]
+branch = "stable"
+runtime_branch = "26.08"

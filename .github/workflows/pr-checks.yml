@@ -1,0 +1,83 @@
+name: Pull request checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+      - stable
+      - testing
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate packages.toml
+        run: |
+          python3 -c 'import tomllib, pathlib; d=tomllib.loads(pathlib.Path("packages.toml").read_text()); assert {"official","aur","flatpaks"} <= d.keys(); assert all(isinstance(v, list) for group in ("official","aur") for v in d[group].values()); assert isinstance(d["flatpaks"]["apps"], list) and isinstance(d["flatpaks"]["runtimes"], list) and isinstance(d["flatpaks"]["branch"], str) and isinstance(d["flatpaks"]["runtime_branch"], str)'
+
+      - name: Check install script syntax
+        run: python3 -m py_compile build_files/install-packages.py
+
+      - name: Check build script syntax
+        run: |
+          for script in build_files/*.sh; do
+            bash -n "$script"
+          done
+
+      - name: Validate workflow YAML
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -c 'import glob, pathlib, yaml; [yaml.safe_load(pathlib.Path(p).read_text()) for p in glob.glob(".github/workflows/*.yml")]'
+
+      - name: Check Containerfile syntax
+        run: |
+          docker buildx build --check --file Containerfile --build-arg BASE_IMAGE=docker.io/cachyos/cachyos-v3:latest .
+          docker buildx build --check --file Containerfile.base .
+
+      - name: Check flatpak configuration files
+        run: |
+          for file in flatpak/flathub.flatpakrepo flatpak/flatpark.flatpakrepo flatpak/flatpark.filter; do
+            test -s "$file" || { echo "Empty or missing: $file" >&2; exit 1; }
+          done
+
+  build-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker
+
+      - name: Build base image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Containerfile.base
+          push: false
+          load: true
+          tags: localhost/fabrik:base-test
+
+      - name: Build workstation image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Containerfile
+          push: false
+          load: true
+          build-args: |
+            CHANNEL=testing
+            BASE_IMAGE=localhost/fabrik:base-test
+          tags: localhost/fabrik:workstation-test
