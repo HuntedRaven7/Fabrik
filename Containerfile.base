@@ -31,4 +31,6 @@ WORKDIR /
 LABEL containers.bootc=1 \
       ostree.bootable=1
 
+RUN install -d /sysroot
+
 RUN bootc container lint

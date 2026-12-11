@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+install -d /sysroot /var/home
+if [ ! -L /home ]; then
+  rm -rf /home
+  ln -s var/home /home
+fi
+
 for module in /usr/lib/modules/*; do
   test -d "$module" || continue
   kver="${module##*/}"
