@@ -1,0 +1,24 @@
+[Unit]
+Description=Preinstall Flatpaks
+Documentation=man:flatpak-preinstall(1)
+ConditionPathExists=/usr/bin/flatpak
+DefaultDependencies=no
+After=basic.target network-online.target
+Wants=network-online.target
+Conflicts=shutdown.target
+Before=shutdown.target
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c 'flatpak preinstall --help >/dev/null 2>&1'
+ExecStart=/usr/bin/flatpak preinstall -y
+RemainAfterExit=true
+Restart=on-failure
+RestartSec=30
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

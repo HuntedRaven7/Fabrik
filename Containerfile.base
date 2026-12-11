@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1.7
+FROM docker.io/cachyos/cachyos-v3:latest
+ARG BOOTC_VERSION=1.17.6
+
+# Build bootc from source; no prebuilt package and no SELinux on Arch.
+RUN pacman -Syu --noconfirm --needed \
+      base-devel bash gcc-libs glib2 glibc openssl-3 ostree skopeo zstd \
+      rust netavark go-md2man git
+
+RUN git clone --depth 1 --branch v${BOOTC_VERSION} https://github.com/bootc-dev/bootc.git /tmp/bootc
+WORKDIR /tmp/bootc
+
+ENV CARGO_TARGET_DIR=/tmp/bootc/target \
+    PKG_CONFIG_PATH=/usr/lib/openssl-3/pkgconfig
+
+RUN cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+RUN make bin CARGO_OPTIONS="--no-default-features --features install-to-disk"
+RUN make SKIP_BUILD=1 install-all CARGO_OPTIONS="--no-default-features --features install-to-disk"
+RUN /tmp/bootc/target/release/bootc --version
+
+# bootc's dracut module is never enabled by default (bootc-dev/bootc#1801).
+RUN mkdir -p /usr/lib/dracut/dracut.conf.d && \
+    printf 'systemdsystemconfdir=/etc/systemd/system\nsystemdsystemunitdir=/usr/lib/systemd/system\n' \
+      > /usr/lib/dracut/dracut.conf.d/30-bootcrew-fix-bootc-module.conf && \
+    printf 'reproducible=yes\nhostonly=no\ncompress=zstd\nadd_dracutmodules+=" ostree bootc "\n' \
+      > /usr/lib/dracut/dracut.conf.d/30-bootcrew-bootc-container-build.conf
+
+RUN rm -rf /tmp/bootc /root/.cargo/registry /root/.cargo/git && pacman -Scc --noconfirm
+WORKDIR /
+
+LABEL containers.bootc=1 \
+      ostree.bootable=1
+
+RUN install -d /sysroot
+
+RUN bootc container lint
