@@ -4,8 +4,8 @@ ARG BOOTC_VERSION=1.17.6
 
 # Build bootc from source; no prebuilt package and no SELinux on Arch.
 RUN pacman -Syu --noconfirm --needed \
-      base-devel bash gcc-libs glib2 glibc openssl-3 ostree skopeo zlib zstd \
-      cargo go-md2man git
+      base-devel bash gcc-libs glib2 glibc openssl-3 ostree skopeo zstd \
+      rust netavark go-md2man git
 
 RUN git clone --depth 1 --branch v${BOOTC_VERSION} https://github.com/bootc-dev/bootc.git /tmp/bootc
 WORKDIR /tmp/bootc
